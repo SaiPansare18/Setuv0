@@ -83,6 +83,6 @@ Never trade usability or performance for visuals.
   without asking first.
 
 ## Workflow
-Claude writes prompts and makes technical decisions. ChatGPT checks
-product alignment. The founder approves. Cursor is the only agent
-that edits the repository.
+Claude is technical lead and writes files and commands. ChatGPT checks
+product alignment. The founder runs commands in VS Code, approves each
+batch and pushes to GitHub. Cursor is optional.

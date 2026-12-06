@@ -90,7 +90,7 @@ There is no organizer endpoint that creates or edits a package.
 | POST | /requests/{id}/accept | sponsor (recipient) | |
 | POST | /requests/{id}/reject | sponsor (recipient) | Reason required |
 | POST | /requests/{id}/request-changes | sponsor (recipient) | Note required |
-| POST | /requests/{id}/negotiate | sponsor (recipient) | Opens negotiation |
+| POST | /requests/{id}/negotiate | either party | Opens negotiation. Sponsor from submitted, revised, changes_requested. Organizer from changes_requested, revised |
 | POST | /requests/{id}/reopen-terms | either party | Only from accepted |
 | POST | /requests/{id}/agree | either party | Only from accepted |
 
@@ -100,7 +100,7 @@ Required negative rule: a sponsor calling POST /requests gets 403. No other spon
 | Method | Path | Who |
 |---|---|---|
 | GET | /requests/{id}/messages | the two parties |
-| POST | /requests/{id}/messages | the two parties, while status is negotiating or changes_requested |
+| POST | /requests/{id}/messages | the two parties, while status is submitted, changes_requested, revised, negotiating or accepted. Posting never changes status |
 
 ### Notifications (module: notifications)
 | Method | Path | Who |

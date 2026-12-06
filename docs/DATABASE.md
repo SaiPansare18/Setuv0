@@ -203,6 +203,8 @@ Constraints:
 - `CHECK (ends_at > starts_at)`
 - `CHECK (status <> 'published' OR published_at IS NOT NULL)`
 
+Constraint: `UNIQUE (id, organizer_profile_id)`. This lets requests use a composite foreign key proving the organizer owns the event.
+
 Indexes: `(organizer_profile_id)`, `(status, starts_at)`, `(location_id)`, `(event_category_id)`.
 
 ### 4.11 `event_media`
@@ -236,6 +238,8 @@ Images and documents attached to events (FR-EVT-04). Storage provider is decided
 | moderation_status | moderation_status NOT NULL default 'visible' | |
 | published_at | timestamptz NULL | |
 | created_at, updated_at | timestamptz | |
+
+Constraint: `UNIQUE (id, sponsor_profile_id)`. This lets requests use a composite foreign key proving the sponsor owns the package.
 
 Indexes: `(sponsor_profile_id)`, `(status)`.
 
@@ -273,6 +277,10 @@ The core table. **Always created by an organizer.**
 | sponsor_agreed_at | timestamptz NULL | |
 | confirmed_at | timestamptz NULL | set when both agreed |
 | closed_at | timestamptz NULL | |
+| paused_from_status | request_status NULL | status before pause. NULL when not paused |
+| paused_at | timestamptz NULL | when the current pause began |
+| pause_reasons | text[] NOT NULL default '{}' | active reasons: event_unpublished, event_hidden, package_unavailable, organizer_suspended, sponsor_suspended |
+| total_paused_seconds | integer NOT NULL default 0 | accumulated across pauses |
 | row_version | integer NOT NULL default 1 | optimistic concurrency |
 | created_at, updated_at | timestamptz | |
 
@@ -285,6 +293,8 @@ The core table. **Always created by an organizer.**
 Constraints:
 - `CHECK (confirmed_at IS NULL OR (organizer_agreed_at IS NOT NULL AND sponsor_agreed_at IS NOT NULL))`
 - `CHECK (status <> 'confirmed' OR confirmed_at IS NOT NULL)`
+- `CHECK ((status = 'paused') = (paused_from_status IS NOT NULL))`
+- `CHECK (status <> 'paused' OR cardinality(pause_reasons) > 0)`
 
 **One active request per event and package** (FR-REQ-05), as a partial unique index:
 
@@ -324,7 +334,7 @@ Messages between the two parties on one request (FR-NEG-05).
 | body | text NOT NULL | 1 to 2000 chars |
 | created_at | timestamptz NOT NULL | |
 
-Insert-only. A message never changes a package. Package modification asks are plain text here, and an agreed change applies to this request only.
+Either party may post while the request is `submitted`, `changes_requested`, `revised`, `negotiating` or `accepted`. Posting a message never changes status. Insert-only. A message never changes a package. Package modification asks are plain text here, and an agreed change applies to this request only.
 
 ### 4.17 `notifications`
 
@@ -433,6 +443,8 @@ A draft status is deliberately omitted: a request exists only once the organizer
 | `accepted` | `confirmed` | system | When both `organizer_agreed_at` and `sponsor_agreed_at` are set |
 | `accepted` | `withdrawn` | organizer | Before confirmation only |
 | `accepted` | `negotiating` | organizer or sponsor | Reopens terms before confirmation |
+| `changes_requested` | `negotiating` | organizer | Organizer wants discussion before revising |
+| `revised` | `negotiating` | organizer | Organizer wants discussion |
 | active status | `paused` | system | Event unpublished, or either account suspended |
 | `paused` | previous status | system | Condition cleared. `expires_at` extended by the paused duration |
 | `paused` | `withdrawn` | organizer | |
@@ -445,7 +457,19 @@ Everything else is illegal and returns HTTP 409.
 - If terms are reopened (`accepted` to `negotiating`), both agreed marks are cleared.
 
 ### Expiry
-A scheduled job (decided in the notifications iteration) moves `submitted`, `changes_requested` and `revised` requests past `expires_at` to `expired` and records a system event. The status check happens in the same transaction, so a request that was just answered cannot expire.
+- Sponsor response deadline: 14 days from `submitted` or `revised`.
+- Organizer revision deadline: 14 days from `changes_requested`. If the organizer does not revise, the request expires.
+- `negotiating` and `accepted` do not auto-expire in Version 1. Open question: add an inactivity expiry later.
+- Paused requests never expire. On resume, `expires_at` is extended by the time spent paused, and `total_paused_seconds` is updated.
+- A scheduled job moves overdue requests to `expired` and records a system event. The status check happens in the same transaction, so a request that was just answered cannot expire.
+
+### Pause and resume
+- Pause is triggered by: event unpublished or hidden, package archived or hidden, organizer suspended, sponsor suspended.
+- On the first reason, the service stores `paused_from_status` and `paused_at`, sets status `paused`, and adds the reason to `pause_reasons`.
+- Further overlapping reasons are only added to `pause_reasons`. Nothing else changes.
+- When a condition clears, its reason is removed. Only when `pause_reasons` is empty does the request resume to `paused_from_status`.
+- Withdrawal is allowed while paused and clears the pause fields.
+- Each pause, reason change and resume writes a history row.
 
 ### Concurrency
 Every transition runs in a transaction that locks the request row (`SELECT ... FOR UPDATE`) or checks `row_version`. Two simultaneous actions cannot both succeed.
@@ -454,8 +478,8 @@ Every transition runs in a transaction that locks the request row (`SELECT ... F
 
 | Actor | Can do |
 |---|---|
-| Organizer (owner) | Create, revise, withdraw, negotiate, mark agreed, reopen terms |
-| Sponsor (recipient) | Accept, reject, request changes, negotiate, mark agreed, reopen terms |
+| Organizer (owner) | Create, revise, withdraw, open negotiation (from changes_requested or revised), post messages, mark agreed, reopen terms |
+| Sponsor (recipient) | Accept, reject, request changes, open negotiation, post messages, mark agreed, reopen terms |
 | Admin | Read only. Can cause `paused` indirectly by hiding an event or suspending an account |
 | System | Expire, pause, resume, confirm |
 
@@ -502,21 +526,22 @@ Retention period for anonymized records is an open legal question (see PRD). Leg
 
 ## 11. Migration plan
 
-Migrations are added in the iteration that needs them, never earlier:
+Migrations are added in the step that needs them (see docs/DEVELOPMENT_ROADMAP.md).
 
-| Iteration | Tables |
+| Step | Tables |
 |---|---|
-| 2 Foundation | Extensions, `locations`, `industries`, `event_categories` |
-| 5 Auth | `users`, `sessions` |
-| 6 Profiles | `organizer_profiles`, `sponsor_profiles`, `sponsor_locations_of_interest`, `sponsor_interests`, `verification_submissions` |
-| 7 Events | `events`, `event_media` |
-| 8 Packages | `packages`, `package_deliverables` |
-| 10 Requests | `sponsorship_requests`, `request_events` |
-| 11 Notifications | `notifications` |
-| 13 Negotiation | `negotiation_messages` |
-| 14 Admin | `reports`, `audit_logs` |
+| 2B | Extensions, `locations`, `industries`, `event_categories` |
+| 5A | `users`, `sessions` |
+| 6A, 6B | `organizer_profiles`, `sponsor_profiles`, `sponsor_locations_of_interest`, `sponsor_interests` |
+| 6C | `verification_submissions` |
+| 7A, 7B | `events` (with `UNIQUE (id, organizer_profile_id)`), `event_media` |
+| 8 | `packages` (with `UNIQUE (id, sponsor_profile_id)`), `package_deliverables` |
+| 10 | `notifications` |
+| 11A | `sponsorship_requests`, `request_events` |
+| 13 | `negotiation_messages` |
+| 14A | `reports`, `audit_logs` |
 
-If a later iteration needs a change to an earlier table, it adds a new migration. Applied migrations are never edited.
+If a later step needs a change to an earlier table, it adds a new migration. Applied migrations are never edited.
 
 ## 12. Open questions
 
