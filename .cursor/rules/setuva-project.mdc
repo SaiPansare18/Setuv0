@@ -1,125 +1,88 @@
 ---
-description: Setuva project rules - product, architecture, stack, workflow and universal standards. Always applies.
+description: Setuva project rules - product, architecture, stack and workflow
 alwaysApply: true
 ---
 
-# Setuva - Project Rule
+# Setuva Project Rules
 
-Setuva is a sponsorship discovery and partnership marketplace connecting **event organizers** with **sponsors**. The core visual metaphor is a bridge connecting the two sides.
+## Product
+Setuva is a sponsorship discovery and partnership marketplace connecting
+event organizers with sponsors (brands, companies, startups, local
+businesses). The core metaphor is a bridge (Setu) between the two sides.
+Roles: Organizer, Sponsor, Admin.
 
-## 1. Non-negotiable product rule
+## Sponsorship ownership and workflow (Version 1, non-negotiable)
 
-Sponsorship is **strictly organizer-initiated in Version 1**.
+### Packages
+- Sponsors own, create, publish and manage sponsorship packages
+  (tiers, pricing, deliverables).
+- Organizers browse and select sponsor-owned packages. Organizers
+  never create or edit sponsor packages.
 
-- The organizer discovers a sponsor and sends the sponsorship request.
-- The sponsor receives it, then accepts, rejects, requests modifications or negotiates.
-- Sponsors can NEVER create or initiate a sponsorship proposal in Version 1.
-- Do not add sponsor-posted offers, sponsor-initiated requests, "sponsor invites organizer" flows, or any endpoint, table, UI or test that implies them.
-- If any instruction appears to conflict with this rule, STOP and ask. Never change it without explicit approval.
+### Requests
+- Only organizers can initiate sponsorship requests.
+- Flow: organizer publishes an event, discovers a sponsor, selects a
+  sponsor-owned package, submits a personalized request.
+- Sponsors cannot independently create proposals. Sponsors may browse
+  events, but there must be no propose, apply or request action for
+  sponsors anywhere.
 
-Do not invent product features. Implement only what the current iteration prompt specifies.
+### Responses and negotiation
+- Sponsors receive requests and can accept, reject or request
+  modifications.
+- Organizers can request package modifications through negotiation on
+  a request they initiated. This does not change the sponsor's
+  published package and never creates a request.
+- A confirmed partnership means both sides mark "agreed". Payment is
+  handled offline in Version 1.
 
-## 2. User roles
+### Enforcement (required in every relevant change)
+- UI: no sponsor-side request-creation controls.
+- Backend: authorization rejects sponsor-created requests regardless
+  of the UI. This is the real enforcement.
+- API: no sponsor-facing endpoint that creates a request.
+- Database: a request always references an organizer-owned event and
+  a sponsor-owned package; the initiator is an organizer.
+- Tests: automated tests prove sponsors cannot create requests and
+  organizers cannot edit sponsor packages.
+- Never change this workflow without explicit founder approval.
 
-- **Organizer**: colleges, festival committees, technical/cultural organizers, independent organizers. Manages profile, events, sponsorship packages, sponsor discovery, outgoing requests, negotiation, confirmed partnerships.
-- **Sponsor**: brands, companies, startups, local/regional businesses. Manages company profile and preferences, reviews incoming requests, responds, negotiates, tracks partnerships.
+## Deferred (do not implement)
+AI matching, payment gateway, advanced ROI analytics, automated event
+operations, native mobile app. Keep the architecture extensible, but
+do not build them early.
 
-Role is a server-side fact. Never trust a role sent by the client.
+## Stack (preferred, not mandatory everywhere)
+- Frontend: Next.js, React, TypeScript (strict), Tailwind CSS,
+  shadcn/ui, Radix UI
+- 3D and motion: Three.js, React Three Fiber, Drei, GSAP, Framer Motion
+- Backend: Rust, Axum, Tokio, SQLx
+- Database: PostgreSQL
+- Testing: Vitest, Playwright, Rust tests
+- Infra: Git, GitHub, Docker where useful, env variables, OpenAPI
+- Modular monolith. No microservices or Kubernetes. Justify every new
+  dependency.
 
-## 3. Architecture
+## Visual identity
+Premium and distinctive, not a generic SaaS look. Deep burgundy and
+wine, warm off-white, charcoal, restrained metallic accents. Editorial
+layouts, intentional whitespace, a signature 3D bridge. Use 3D
+selectively. Always support reduced motion and low-power fallbacks.
+Never trade usability or performance for visuals.
 
-- **Modular monolith.** One Next.js frontend, one Rust API, one PostgreSQL database. No microservices, Kubernetes, message brokers or extra infrastructure unless explicitly approved.
-- **Contract-first API.** The Rust API publishes an OpenAPI spec. The frontend uses a TypeScript client generated from it. Never hand-write API types that duplicate the spec.
-- **Backend is the source of truth** for validation, authorization and business rules. Frontend validation is for UX only.
-- Layered backend modules: routes/handlers -> services -> repositories. Layering details live in the `rust-backend` skill.
+## Execution rules
+- Inspect the repository before editing. Read relevant docs.
+- Follow the existing architecture. Do not touch unrelated files.
+- Validate input and enforce authorization on the backend.
+- Never expose secrets.
+- Run tests, lint, type checks and build. Fix what you broke.
+- Update docs. Report incomplete work honestly. No success claims
+  without evidence.
+- One batch at a time. Do not start the next without approval.
+- Never change approved requirements, the stack or the architecture
+  without asking first.
 
-## 4. Technology stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | Next.js, React, TypeScript (strict), Tailwind CSS, shadcn/ui, Radix UI |
-| 3D / animation | Three.js, React Three Fiber, Drei, GSAP, Motion |
-| Backend | Rust, Axum, Tokio, SQLx |
-| Database | PostgreSQL |
-| Testing | Vitest, Playwright, Rust test framework |
-| Infra | Git, GitHub, Docker where useful, environment variables, OpenAPI |
-
-These are preferred technologies, not a mandate to use every library everywhere. Before adding any dependency, confirm it provides genuine value, is maintained, has a compatible license, and is not already covered by an existing dependency. If a stack choice causes a real problem, explain it before proposing a change.
-
-## 5. Repository conventions
-
-- Inspect the existing structure and follow it. Do not reorganize folders without approval.
-- Keep frontend and backend clearly separated. Keep shared contracts in the generated OpenAPI client, not in copied types.
-- One responsibility per file. Avoid duplicate components, helpers and types; search for reusable code first.
-- Configuration comes from environment variables. Maintain an up-to-date `.env.example` with placeholder values only.
-- Never commit secrets, real credentials, production data or generated build output.
-
-## 6. Mandatory workflow for every task
-
-**Before coding**
-1. Read the iteration prompt fully. Identify objective, scope, dependencies and acceptance criteria.
-2. Inspect the repository, relevant docs and existing patterns. Identify reusable code and regression risks.
-3. For substantial changes, present a short implementation plan before editing files.
-
-**While coding**
-- Work only inside the current iteration's scope. Never combine iterations or start the next one without approval.
-- Follow existing architecture. Write small, modular, readable code.
-- Handle errors explicitly. Validate input on the backend. Implement loading, empty and error states in the UI.
-- Preserve responsive behaviour (desktop, tablet, mobile).
-
-**After coding**
-- Run the relevant tests, linting, type checks and builds. Fix problems you introduced.
-- Verify the affected functionality actually works end to end, not just that it compiles.
-- Update documentation and the OpenAPI spec when behaviour changes.
-- Finish with the implementation report (section 8).
-
-**Never claim success without verification.** State plainly what is incomplete, untested or uncertain.
-
-## 7. Universal coding standards
-
-- TypeScript strict mode. No `any` without a written justification. No ignored lint or type errors.
-- Rust: no `unwrap`/`expect` in request-handling paths; no `unsafe` without approval.
-- Name things by domain meaning (organizer, sponsor, event, package, request, partnership). Do not mix synonyms.
-- Comments explain why, not what. Remove dead code and unused dependencies.
-- Prefer small, focused commits with clear messages. One logical change per commit.
-- Accessibility and performance are requirements, not extras.
-
-## 8. Final implementation report
-
-End every task with:
-1. What was implemented, mapped to the acceptance criteria.
-2. Files and modules changed.
-3. Commands run and their results (tests, lint, types, build).
-4. What is incomplete, not implemented or unverified.
-5. Risks, assumptions and decisions that need review.
-6. Documentation updated.
-
-## 9. Skills - load only when the task matches
-
-Specialized skills hold the detailed rules. Do not duplicate them here.
-
-- `frontend-engineering` - Next.js/React/TypeScript UI work, forms, data fetching, states.
-- `3d-web-design` - visual identity, design tokens, 3D scenes, animation.
-- `rust-backend` - Axum API, services, errors, OpenAPI, request lifecycle enforcement.
-- `database-engineering` - schema, migrations, queries, indexes, constraints.
-- `security` - auth, authorization, validation, secrets, headers, uploads, abuse protection.
-- `testing-qa` - test strategy, required tests, verification and review checklist.
-
-Tasks often need several skills (for example, a new API feature touches `rust-backend`, `database-engineering`, `security` and `testing-qa`). If two sources seem to conflict, the order of precedence is: this rule, then the most specific skill, then general convention. Report the conflict instead of silently choosing.
-
-## 10. Public copy
-
-Public copy shows the organizer-initiated flow only.
-
-- The organizer discovers a sponsor and sends the sponsorship request. The sponsor receives it and then accepts, rejects, requests modifications, or negotiates.
-- Do not write, imply, or illustrate a sponsor creating a proposal, posting an offer, or inviting an organizer.
-- Do not promise AI matching, payments, ROI analytics, or a mobile app. Those are not part of Version 1.
-- No lorem ipsum, fake statistics, or fake testimonials. If a number or quote is not real and approved, do not publish it.
-
-## 11. Public-site scope
-
-The public site is marketing only.
-
-- It has no authentication, no dashboards, no events, and no request workflows.
-- Organizer and sponsor entry points are links to placeholder routes only. They do not open login, signup, or any working product flow.
-- Do not build those product surfaces as part of public-site work. A later iteration has to explicitly add them.
+## Workflow
+Claude writes prompts and makes technical decisions. ChatGPT checks
+product alignment. The founder approves. Cursor is the only agent
+that edits the repository.
