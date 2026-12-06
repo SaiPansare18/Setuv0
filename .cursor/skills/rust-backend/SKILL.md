@@ -11,7 +11,7 @@ The user is new to Rust. Keep code simple and conventional. Prefer clarity over 
 
 ## Architecture
 
-Modular monolith with feature modules (auth, organizers, sponsors, events, packages, discovery, requests, negotiations, partnerships). Each module follows the same layers:
+Modular monolith with feature modules (auth, users, organizers, sponsors, events, packages, requests, negotiation, notifications, admin; discovery lives inside sponsors and events). Each module follows the same layers:
 
 - **Routes/handlers**: parse and validate input, call a service, map the result to an HTTP response. No business logic and no SQL.
 - **Services**: business rules, authorization checks, transactions, state transitions.

@@ -26,7 +26,7 @@ Assume all client input is hostile, the client can be modified, and credentials 
 Authorization is enforced on the server, on every request, at the service layer.
 
 - **Role checks** (organizer or sponsor) come from the authenticated session, never from client-supplied fields.
-- **Ownership checks** on every resource: an organizer can only manage their own events, packages and outgoing requests; a sponsor can only see and act on requests addressed to them and manage their own profile and partnerships.
+- **Ownership checks** on every resource: an organizer can only manage their own events and outgoing requests; a sponsor can only see and act on requests addressed to them and manage their own profile, packages and partnerships.
 - Deny by default. Unknown role or missing check means rejected.
 - Prevent insecure direct object reference: never trust an ID alone. Verify the caller's relationship to the record.
 - Return 404 rather than 403 where revealing existence would leak information.
