@@ -1,8 +1,8 @@
 mod config;
 mod database;
 mod modules;
+mod routes;
 
-use axum::Router;
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -20,13 +20,13 @@ async fn main() {
         .await
         .expect("could not connect to the database");
 
-    // Apply any pending migrations from apps/api/migrations at startup.
+    // Apply pending migrations from apps/api/migrations at startup.
     sqlx::migrate!("./migrations")
         .run(&pool)
         .await
         .expect("migrations failed");
 
-    let app = Router::new().merge(modules::health::routes()).with_state(pool);
+    let app = routes::router().with_state(pool);
 
     let addr = format!("0.0.0.0:{}", config.api_port);
     let listener = tokio::net::TcpListener::bind(&addr)
