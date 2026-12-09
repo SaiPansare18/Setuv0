@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 12" aria-hidden="true">
+  <!-- Thin deck line with a centre node -->
+  <line x1="0" y1="6" x2="400" y2="6" stroke="#b08d57" stroke-width="1.5"/>
+  <circle cx="200" cy="6" r="4" fill="#8a2c45"/>
+</svg>
