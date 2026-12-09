@@ -33,13 +33,15 @@ export function ClosingCta() {
   return (
     <section className="mx-auto max-w-4xl px-6 pb-24 text-center">
       <Reveal className="space-y-6">
-        <Image
-          src="/divider.svg"
-          alt=""
-          width={256}
-          height={12}
-          className="mx-auto h-3 w-64"
-        />
+        <div className="mx-auto w-64">
+          <Image
+            src="/divider.svg"
+            alt=""
+            width={400}
+            height={12}
+            className="h-auto w-full"
+          />
+        </div>
         <h2 className="font-display text-4xl">Build meaningful partnerships.</h2>
         <p className="text-muted-foreground">
           Start with one event and one sponsor. Measure the outcome together.
