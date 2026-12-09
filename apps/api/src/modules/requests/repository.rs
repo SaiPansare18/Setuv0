@@ -13,6 +13,15 @@ pub struct RequestRow {
     pub status: String,
 }
 
+// One history row, as returned to clients.
+#[derive(sqlx::FromRow, Debug, serde::Serialize)]
+pub struct HistoryRow {
+    pub at: chrono::DateTime<chrono::Utc>,
+    pub actor: String,
+    pub event: String,
+    pub note: Option<String>,
+}
+
 // Insert a new request in the submitted state.
 pub async fn insert(
     pool: &PgPool,
@@ -49,6 +58,31 @@ pub async fn list_for_sponsor(pool: &PgPool, sponsor_id: Uuid) -> Result<Vec<Req
     .bind(sponsor_id)
     .fetch_all(pool)
     .await
+}
+
+// History for a set of requests, oldest first. One query for the whole list avoids N+1.
+pub async fn history_for(pool: &PgPool, request_ids: &[Uuid]) -> Result<Vec<(Uuid, HistoryRow)>, sqlx::Error> {
+    #[derive(sqlx::FromRow)]
+    struct Joined {
+        request_id: Uuid,
+        at: chrono::DateTime<chrono::Utc>,
+        actor: String,
+        event: String,
+        note: Option<String>,
+    }
+    let rows = sqlx::query_as::<_, Joined>(
+        "SELECT request_id, created_at AS at, actor, event, note
+         FROM request_history
+         WHERE request_id = ANY($1)
+         ORDER BY created_at, id",
+    )
+    .bind(request_ids)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|j| (j.request_id, HistoryRow { at: j.at, actor: j.actor, event: j.event, note: j.note }))
+        .collect())
 }
 
 // Lock the row for the duration of a transaction, so two actions cannot both succeed.
