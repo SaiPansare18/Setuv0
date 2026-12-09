@@ -1,17 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-hidden="true">
-  <!-- Background wash -->
-  <rect width="800" height="400" fill="#f6f1ea"/>
-  <!-- Left shore: organizers (burgundy) -->
-  <path d="M0 260 L220 240 L240 400 L0 400 Z" fill="#5e1a2e"/>
-  <!-- Right shore: sponsors (charcoal) -->
-  <path d="M800 260 L580 240 L560 400 L800 400 Z" fill="#1f1d1c"/>
-  <!-- Deck: the bridge itself, metallic accent -->
-  <path class="deck" d="M200 220 Q400 160 600 220" fill="none" stroke="#b08d57" stroke-width="10" stroke-linecap="round"/>
-  <!-- Pillars -->
-  <line x1="300" y1="190" x2="300" y2="300" stroke="#3b3735" stroke-width="6"/>
-  <line x1="500" y1="190" x2="500" y2="300" stroke="#3b3735" stroke-width="6"/>
-  <!-- Cables -->
-  <path d="M200 220 L300 190 M200 220 L400 176 M600 220 L500 190 M600 220 L400 176" stroke="#8a2c45" stroke-width="2" fill="none"/>
-  <!-- Water line -->
-  <path d="M240 330 Q400 318 560 330" stroke="#b9b1a8" stroke-width="3" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-hidden="true">
+  <!-- Left shore: ink -->
+  <path d="M0 300 L250 300 L250 420 L0 420 Z" fill="#0f2a2e"/>
+  <!-- Right shore: signal orange -->
+  <path d="M550 300 L800 300 L800 420 L550 420 Z" fill="#d9622b"/>
+  <!-- Water -->
+  <rect x="250" y="340" width="300" height="80" fill="#d9cdb8"/>
+  <!-- Arched span, drawn in by CSS -->
+  <path class="draw-span" pathLength="1" d="M230 300 Q400 40 570 300" fill="none" stroke="#1d4347" stroke-width="6" stroke-linecap="round"/>
+  <!-- Hangers -->
+  <line x1="300" y1="200" x2="300" y2="262" stroke="#1d4347" stroke-width="2"/>
+  <line x1="400" y1="150" x2="400" y2="262" stroke="#1d4347" stroke-width="2"/>
+  <line x1="500" y1="200" x2="500" y2="262" stroke="#1d4347" stroke-width="2"/>
 </svg>

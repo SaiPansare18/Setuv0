@@ -4,22 +4,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Raw Setuva palette. Components use the semantic tokens below, not these. */
+/* Raw palette. Names are kept for compatibility; values follow the Nivanth reference. */
 @theme {
-  --color-wine-950: #24090f;
-  --color-wine-900: #3a0f1b;
-  --color-burgundy-700: #5e1a2e;
-  --color-burgundy-500: #8a2c45;
-  --color-burgundy-300: #c98a9a;
-  --color-ivory-50: #fbf8f3;
-  --color-ivory-100: #f6f1ea;
-  --color-ivory-200: #ebe3d8;
-  --color-charcoal-900: #1f1d1c;
-  --color-charcoal-700: #3b3735;
-  --color-stone-500: #6b645e;
-  --color-stone-300: #b9b1a8;
-  --color-brass-500: #b08d57;
-  --color-brass-300: #d4b98a;
+  --color-wine-950: #0b0b10;
+  --color-wine-900: #1d1d24;
+  --color-burgundy-700: #6a4cff;
+  --color-burgundy-500: #8b6dff;
+  --color-burgundy-300: #d9d2ff;
+  --color-ivory-50: #ffffff;
+  --color-ivory-100: #f3f2f0;
+  --color-ivory-200: #e9e7e4;
+  --color-charcoal-900: #17171c;
+  --color-charcoal-700: #2f2f37;
+  --color-stone-500: #6b6b74;
+  --color-stone-300: #d4d2cf;
+  --color-brass-500: #c9b8ff;
+  --color-brass-300: #ece6ff;
+  --color-live: #22c55e;
 
   --ease-setuva: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
@@ -29,10 +30,10 @@
 
 /* Maps semantic tokens and fonts into Tailwind utilities. */
 @theme inline {
-  --font-sans: var(--font-instrument);
-  --font-display: var(--font-fraunces);
-  --font-heading: var(--font-fraunces);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm);
+  --font-display: var(--font-bebas);
+  --font-heading: var(--font-bebas);
+  --font-mono: var(--font-jetbrains);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -74,7 +75,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Semantic tokens. Light theme only for now. */
+/* Semantic tokens. Components use these, never the raw palette. */
 :root {
   --background: var(--color-ivory-100);
   --foreground: var(--color-charcoal-900);
@@ -88,18 +89,18 @@
   --secondary-foreground: var(--color-charcoal-900);
   --muted: var(--color-ivory-200);
   --muted-foreground: var(--color-stone-500);
-  --accent: var(--color-brass-300);
+  --accent: var(--color-burgundy-300);
   --accent-foreground: var(--color-charcoal-900);
-  --destructive: #b3261e;
+  --destructive: #d92d20;
   --border: var(--color-stone-300);
   --input: var(--color-stone-300);
   --ring: var(--color-burgundy-500);
   --chart-1: var(--color-burgundy-700);
   --chart-2: var(--color-burgundy-500);
-  --chart-3: var(--color-brass-500);
+  --chart-3: var(--color-burgundy-300);
   --chart-4: var(--color-stone-500);
   --chart-5: var(--color-charcoal-700);
-  --radius: 0.375rem;
+  --radius: 0.75rem;
   --sidebar: var(--color-ivory-50);
   --sidebar-foreground: var(--color-charcoal-900);
   --sidebar-primary: var(--color-burgundy-700);
@@ -120,7 +121,39 @@
   html {
     @apply font-sans;
   }
+  /* Bebas Neue has one weight, so headings use 400 and the browser never fakes bold. */
   h1, h2, h3 {
     font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+  }
+}
+
+/* Outlined display text, as used on the Nivanth hero. */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-burgundy-700);
+}
+
+/* Soft radial glow behind hero objects. */
+.bg-glow {
+  background: radial-gradient(circle, rgba(106, 76, 255, 0.28) 0%, rgba(106, 76, 255, 0) 70%);
+}
+
+/* Gentle floating motion for decorative shapes. */
+@keyframes setuva-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.animate-float {
+  animation: setuva-float 6s ease-in-out infinite;
+}
+
+/* Users who prefer reduced motion get static shapes. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float {
+    animation: none;
   }
 }

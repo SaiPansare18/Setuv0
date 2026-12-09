@@ -5,17 +5,17 @@ import { Reveal } from "@/components/landing/reveal";
 
 export function Hero() {
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-28">
+    <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
       <Reveal className="space-y-6">
-        <p className="text-sm uppercase tracking-widest text-muted-foreground">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
           Sponsorship for events
         </p>
-        <h1 className="font-display text-5xl leading-tight sm:text-6xl">
-          Discover the right partners.
+        <h1 className="text-6xl sm:text-7xl">
+          Discover the right <span className="mark-underline">partners</span>.
         </h1>
-        <p className="max-w-xl text-lg text-muted-foreground">
+        <p className="max-w-lg text-lg text-text-600">
           Setuva connects event organizers with brands, companies and local
-          businesses. Organizers find a sponsor, send a request, and build
+          businesses. Organizers find a sponsor, send a request, and agree
           the partnership together.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -29,12 +29,12 @@ export function Hero() {
       </Reveal>
 
       <Reveal delay={150}>
-        {/* Decorative graphic: the text beside it carries the meaning, so alt is empty */}
+        {/* Decorative: the text carries the meaning */}
         <Image
           src="/bridge-hero.svg"
           alt=""
           width={800}
-          height={400}
+          height={420}
           priority
           className="h-auto w-full"
         />

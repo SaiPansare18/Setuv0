@@ -1,54 +1,51 @@
 # Setuva Design System
 
-Status: foundation (Iteration 3A). Tokens live in apps/web/app/globals.css.
+Status: Nivanth-inspired visual direction, approved for the presentation build.
+Tokens live in apps/web/app/globals.css. Components use semantic tokens only.
 
-## Principles
-- Premium, editorial, distinctive. Not a generic SaaS look.
-- The bridge between organizers and sponsors is the central metaphor.
-- Usability and performance outrank spectacle.
+## Visual reference
+Reference site: nivanth.com (layout, motion and mood only). Setuva content is ours.
+
+- Background: warm light grey (#F3F2F0). White cards.
+- Primary: violet (#6A4CFF). Hover and focus: #8B6DFF.
+- Soft accent: lavender (#D9D2FF) for shapes and glow.
+- Text: near-black charcoal (#17171C). Muted text (#6B6B74).
+- Live/status: green (#22C55E), used only as a dot.
 
 ## Fonts
-- Display: Fraunces (headings). Licence: SIL Open Font License.
-- Text: Instrument Sans. Licence: SIL Open Font License.
-- Mono: Geist Mono (code only).
-- Loaded with next/font, self-hosted, no remote hotlinking.
+- Display: Bebas Neue. Headlines, uppercase, one weight (400).
+- Text: DM Sans. Body, buttons, forms.
+- Mono: JetBrains Mono. Labels, status pills, footer meta.
+- All loaded with next/font, self-hosted. SIL Open Font License.
 
-## Palette (raw)
-| Token | Value | Use |
-|---|---|---|
-| wine-950 | #24090f | Darkest surfaces, hero backdrop |
-| wine-900 | #3a0f1b | Dark sections |
-| burgundy-700 | #5e1a2e | Primary |
-| burgundy-500 | #8a2c45 | Focus ring, hover |
-| burgundy-300 | #c98a9a | Soft accents on dark |
-| ivory-50 | #fbf8f3 | Cards |
-| ivory-100 | #f6f1ea | Page background |
-| ivory-200 | #ebe3d8 | Secondary surfaces |
-| charcoal-900 | #1f1d1c | Body text |
-| charcoal-700 | #3b3735 | Secondary text on light |
-| stone-500 | #6b645e | Muted text |
-| stone-300 | #b9b1a8 | Borders |
-| brass-500 | #b08d57 | Metallic accent |
-| brass-300 | #d4b98a | Light metallic accent |
+## Layout
+- Floating pill header, sticky, with backdrop blur.
+- Hero: three-line headline (solid, outlined, solid), status pill, one primary and one outline button.
+- Sections separated by generous whitespace. Cards with rounded corners and soft shadow.
 
-## Semantic tokens
-background, foreground, card, primary, secondary, muted, accent, border, input, ring, destructive. Components use these only. Raw palette values are used inside globals.css and for deliberate art direction.
+## Motion
+- Scroll reveal: fade and rise, 700ms, ease-setuva.
+- Floating shapes: 6s gentle float. Disabled under reduced motion.
+- Hover: small lift and colour shift on buttons and cards.
+- Every motion needs a purpose. Reduced motion always shows static content.
+
+## Logo
+- Mark: violet arc, charcoal check, violet bar. File: apps/web/public/logo-mark.svg.
+- Replace the file with the official mark when available. Keep the same path.
 
 ## Rules
-- No hardcoded colours, font sizes or durations in components.
-- Brass fails AA contrast as text on ivory. Use it for borders, icons and large decorative accents only.
-- Verify contrast for every new text and background pair (AA: 4.5 to 1 for body text, 3 to 1 for large text).
-- Motion tokens: ease-setuva, duration-fast 150ms, duration-base 300ms, duration-slow 700ms.
-- 3D only in the hero and at most one more section. Static fallback always. Respect reduced motion.
-- Light theme only for now. A dark theme is a later decision.
-
-## Components
-Base: Button, Card, Badge (shadcn, Radix, restyled through tokens).
+- No hardcoded colours, fonts or durations in components.
+- Violet text on light backgrounds must stay AA (4.5:1). Violet buttons use white text.
+- Lavender and green are never used for body text.
+- Content is Setuva's own. Never copy Nivanth wording, names or statistics.
+- No fake statistics, testimonials or logos on the public site.
+- 3D only in the hero. Static fallback always.
 
 ## Component register
 | Component | Source | Licence | Adapted |
 |---|---|---|---|
-| Button, Card, Badge | shadcn/ui | MIT | Styled via Setuva tokens |
+| Button, Card, Badge | shadcn/ui (Radix) | MIT | Restyled through tokens |
+| Header pill, hero, reveal | Written for Setuva | Project | Inspired by reference layout |
 
 ## Review page
-/design shows the palette, type scale and components. It is temporary and is removed before launch.
+/design is temporary and is removed before launch.

@@ -1,26 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useEffect, useRef, useState, type ReactNode } from "react";
 
-// Wraps content so it fades in and rises when it enters the viewport.
-// Only runs once per element. Respects prefers-reduced-motion via motion-reduce classes.
+// Fades and lifts content when it scrolls into view.
+// Uses inline styles so the animation never depends on Tailwind class generation.
 export function Reveal({
   children,
   delay = 0,
   className = "",
+  as = "div",
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
+  as?: "div" | "li";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    // Watch the element; once it is 15% visible, reveal it and stop watching.
+    // Users who prefer reduced motion see the content straight away.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+
+    // Reveal once the element is 15% visible, then stop watching it.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -35,15 +43,17 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`${className} transition-all duration-700 ease-setuva motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      }`}
-    >
-      {children}
-    </div>
+  return createElement(
+    as,
+    {
+      ref,
+      className,
+      style: {
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(24px)",
+        transition: `opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+      },
+    },
+    children,
   );
 }

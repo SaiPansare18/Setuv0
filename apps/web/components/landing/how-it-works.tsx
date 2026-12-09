@@ -36,21 +36,21 @@ export function HowItWorks() {
 
       <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, i) => (
-          <Reveal key={step.title} delay={i * 100}>
-            {/* tabIndex makes each step keyboard reachable; focus-within reveals the detail too */}
-            <li
+          <Reveal key={step.title} as="li" delay={i * 100} className="h-full">
+            {/* tabIndex makes each card keyboard reachable; focus shows the detail too */}
+            <div
               tabIndex={0}
-              className="group relative h-full rounded-lg border bg-card p-6 transition-colors duration-300 hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group h-full rounded-lg border bg-card p-6 transition-colors duration-300 hover:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="font-display text-3xl text-primary">{i + 1}</span>
               <h3 className="mt-4 text-xl">{step.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{step.summary}</p>
 
-              {/* Hidden by default; shows on hover or focus. Brass line is decorative only */}
+              {/* Hidden until hover or keyboard focus. Brass line is decorative */}
               <div className="mt-4 border-t border-brass-500 pt-4 text-sm opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {step.detail}
               </div>
-            </li>
+            </div>
           </Reveal>
         ))}
       </ol>
