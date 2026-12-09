@@ -1,5 +1,6 @@
 mod config;
 mod database;
+mod middleware;
 mod modules;
 mod routes;
 

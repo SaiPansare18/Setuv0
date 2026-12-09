@@ -4,6 +4,7 @@ use axum::{
 };
 use sqlx::PgPool;
 
+use crate::middleware::cors;
 use crate::modules::{health, requests::handlers};
 
 // All versioned API routes. Health sits at the root, outside /api/v1.
@@ -18,4 +19,5 @@ pub fn router() -> Router<PgPool> {
     Router::new()
         .merge(health::routes())
         .nest("/api/v1", v1)
+        .layer(cors())
 }
