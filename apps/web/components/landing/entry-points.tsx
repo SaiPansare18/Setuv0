@@ -8,7 +8,7 @@ export function EntryPoints() {
     <section className="mx-auto grid max-w-6xl gap-6 px-6 py-20 md:grid-cols-2">
       <Reveal className="rounded-lg bg-primary p-10 text-primary-foreground">
         <h2 className="font-display text-3xl">For event organizers</h2>
-        <p className="mt-3 text-primary-foreground/80">
+        <p className="mt-3 opacity-80">
           Find sponsors who fit your audience and send a clear, personal request.
         </p>
         <Button asChild variant="secondary" className="mt-8">
@@ -36,7 +36,7 @@ export function ClosingCta() {
         <Image
           src="/divider.svg"
           alt=""
-          width={400}
+          width={256}
           height={12}
           className="mx-auto h-3 w-64"
         />
