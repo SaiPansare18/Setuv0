@@ -1,4 +1,4 @@
-import type { HistoryEntry } from "@/lib/demo/types";
+import type { HistoryEntry } from "@/lib/data";
 
 export function StatusTimeline({ history }: { history: HistoryEntry[] }) {
   return (

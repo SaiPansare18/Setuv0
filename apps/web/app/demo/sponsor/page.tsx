@@ -8,8 +8,8 @@ import {
   getReceivedRequests,
   rejectRequest,
   requestChanges,
-} from "@/lib/demo/mock";
-import type { Request } from "@/lib/demo/types";
+} from "@/lib/data";
+import type { Request } from "@/lib/data";
 
 // Sponsor view: incoming requests only. No create control exists on this page.
 export default function SponsorDemo() {

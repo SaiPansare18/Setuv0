@@ -9,8 +9,8 @@ import {
   getMyEvents,
   getSponsorPackages,
   getSponsors,
-} from "@/lib/demo/mock";
-import type { Event, Package, Request, Sponsor } from "@/lib/demo/types";
+} from "@/lib/data";
+import type { Event, Package, Request, Sponsor } from "@/lib/data";
 
 export default function OrganizerDemo() {
   const [events, setEvents] = useState<Event[]>([]);
