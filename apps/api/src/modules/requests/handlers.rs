@@ -18,7 +18,6 @@ fn demo_actor(headers: &HeaderMap) -> Option<state::Actor> {
     }
 }
 
-// The organizer and sponsor ids also come from headers, for the same demo-only reason.
 fn demo_id(headers: &HeaderMap, name: &str) -> Option<Uuid> {
     headers.get(name)?.to_str().ok()?.parse().ok()
 }
@@ -45,10 +44,11 @@ pub struct RequestOut {
     pub organizer_id: Uuid,
     pub message: String,
     pub status: String,
+    pub history: Vec<repository::HistoryRow>,
 }
 
-impl From<repository::RequestRow> for RequestOut {
-    fn from(r: repository::RequestRow) -> Self {
+impl RequestOut {
+    fn plain(r: repository::RequestRow) -> Self {
         Self {
             id: r.id,
             event_id: r.event_id,
@@ -57,6 +57,7 @@ impl From<repository::RequestRow> for RequestOut {
             organizer_id: r.organizer_id,
             message: r.message,
             status: r.status,
+            history: Vec::new(),
         }
     }
 }
@@ -90,10 +91,16 @@ pub async fn create(
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    Ok((StatusCode::CREATED, Json(row.into())))
+    let mut tx = pool.begin().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    repository::append_history(&mut tx, row.id, "organizer", "submitted", None)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    tx.commit().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok((StatusCode::CREATED, Json(RequestOut::plain(row))))
 }
 
-// GET /api/v1/requests/received (sponsor only)
+// GET /api/v1/requests/received (sponsor only). Each request includes its history.
 pub async fn received(
     State(pool): State<PgPool>,
     headers: HeaderMap,
@@ -108,10 +115,34 @@ pub async fn received(
     let rows = repository::list_for_sponsor(&pool, sponsor_id)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
-    Ok(Json(rows.into_iter().map(Into::into).collect()))
+
+    let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
+    let history = repository::history_for(&pool, &ids)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    let out = rows
+        .into_iter()
+        .map(|r| {
+            let events: Vec<repository::HistoryRow> = history
+                .iter()
+                .filter(|(rid, _)| *rid == r.id)
+                .map(|(_, h)| repository::HistoryRow {
+                    at: h.at,
+                    actor: h.actor.clone(),
+                    event: h.event.clone(),
+                    note: h.note.clone(),
+                })
+                .collect();
+            let mut o = RequestOut::plain(r);
+            o.history = events;
+            o
+        })
+        .collect();
+
+    Ok(Json(out))
 }
 
-// Shared path for accept, reject and request-changes. Locks the row, checks the rule, writes history.
 async fn sponsor_action(
     pool: &PgPool,
     headers: &HeaderMap,
@@ -134,7 +165,6 @@ async fn sponsor_action(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .ok_or(StatusCode::NOT_FOUND)?;
 
-    // A sponsor may only act on requests addressed to them. Otherwise the request does not exist for them.
     if row.sponsor_id != sponsor_id {
         return Err(StatusCode::NOT_FOUND);
     }
@@ -173,7 +203,7 @@ async fn sponsor_action(
 
     let mut updated = row;
     updated.status = new_status.to_string();
-    Ok(Json(updated.into()))
+    Ok(Json(RequestOut::plain(updated)))
 }
 
 // POST /api/v1/requests/{id}/accept
