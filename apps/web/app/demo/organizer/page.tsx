@@ -40,7 +40,7 @@ export default function OrganizerDemo() {
     setError(null);
     setSubmitting(true);
     try {
-      const req = await createRequest({ eventId, packageId, message });
+      const req = await createRequest({ eventId, packageId, sponsorId, message });
       setSent(req);
     } catch {
       setError("Check the event, package and message (20 to 4000 characters).");

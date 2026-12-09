@@ -1,9 +1,28 @@
 import { apiFetch } from "@/lib/api/client";
 import type { Request } from "@/lib/demo/types";
 
-// Demo ids. Replaced by real session identity in step 5A.
+// Demo ids. Replaced by real session identity in step 2 (auth).
 const ORGANIZER_ID = "00000000-0000-0000-0000-000000000001";
 const SPONSOR_ID = "00000000-0000-0000-0000-000000000030";
+
+export async function createRequest(input: {
+  eventId: string;
+  packageId: string;
+  sponsorId: string;
+  message: string;
+}): Promise<Request> {
+  return apiFetch<Request>("/requests", {
+    method: "POST",
+    actor: "organizer",
+    actorId: ORGANIZER_ID,
+    body: JSON.stringify({
+      event_id: input.eventId,
+      package_id: input.packageId,
+      sponsor_id: input.sponsorId,
+      message: input.message,
+    }),
+  });
+}
 
 export async function getReceivedRequests(): Promise<Request[]> {
   return apiFetch<Request[]>("/requests/received", { actor: "sponsor", actorId: SPONSOR_ID });
@@ -15,20 +34,12 @@ export async function acceptRequest(id: string): Promise<Request> {
 
 export async function rejectRequest(id: string, note: string): Promise<Request> {
   return apiFetch<Request>(`/requests/${id}/reject`, {
-    method: "POST",
-    actor: "sponsor",
-    actorId: SPONSOR_ID,
-    body: JSON.stringify({ note }),
+    method: "POST", actor: "sponsor", actorId: SPONSOR_ID, body: JSON.stringify({ note }),
   });
 }
 
 export async function requestChanges(id: string, note: string): Promise<Request> {
   return apiFetch<Request>(`/requests/${id}/request-changes`, {
-    method: "POST",
-    actor: "sponsor",
-    actorId: SPONSOR_ID,
-    body: JSON.stringify({ note }),
+    method: "POST", actor: "sponsor", actorId: SPONSOR_ID, body: JSON.stringify({ note }),
   });
 }
-
-export { ORGANIZER_ID };

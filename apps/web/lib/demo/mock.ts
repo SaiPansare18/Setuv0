@@ -70,6 +70,7 @@ export async function getSponsorPackages(sponsorId: string): Promise<Package[]> 
 export async function createRequest(input: {
   eventId: string;
   packageId: string;
+  sponsorId: string;
   message: string;
 }): Promise<Request> {
   const pkg = packages.find((p) => p.id === input.packageId);
