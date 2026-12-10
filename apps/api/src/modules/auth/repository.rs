@@ -48,3 +48,13 @@ pub fn is_duplicate(err: &sqlx::Error) -> bool {
         _ => false,
     }
 }
+
+// True when the id belongs to an active sponsor account. Used to validate request recipients.
+pub async fn is_active_sponsor(pool: &PgPool, id: Uuid) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS (SELECT 1 FROM users WHERE id = $1 AND role = 'sponsor' AND status = 'active')",
+    )
+    .bind(id)
+    .fetch_one(pool)
+    .await
+}

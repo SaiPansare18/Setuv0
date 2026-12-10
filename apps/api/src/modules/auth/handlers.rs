@@ -1,11 +1,14 @@
 // Thin handlers: validate, call the repository, map results to HTTP.
-// Sessions and cookies arrive in 5A-2. Login here only checks credentials.
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{
+    extract::State,
+    http::{header, HeaderMap, StatusCode},
+    Json,
+};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::{password, repository, validation};
+use super::{extractor::AuthUser, password, repository, session, sessions, validation};
 
 #[derive(Deserialize)]
 pub struct RegisterBody {
@@ -69,10 +72,11 @@ pub async fn register(
 
 // POST /api/v1/auth/login
 // Every failure is the same 401, so the response never reveals whether an account exists.
+// On success a new session is created and its token is sent only as an HttpOnly cookie.
 pub async fn login(
     State(pool): State<PgPool>,
     Json(body): Json<LoginBody>,
-) -> Result<Json<UserOut>, StatusCode> {
+) -> Result<([(header::HeaderName, String); 1], Json<UserOut>), StatusCode> {
     if body.password.len() > 1024 {
         return Err(StatusCode::UNAUTHORIZED);
     }
@@ -93,11 +97,44 @@ pub async fn login(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     match user {
-        Some(u) if matches && u.status == "active" => Ok(Json(UserOut {
-            id: u.id,
-            email: u.email,
-            role: u.role,
-        })),
+        Some(u) if matches && u.status == "active" => {
+            let token = session::new_token();
+            sessions::create(&pool, u.id, &session::hash_token(&token))
+                .await
+                .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+            Ok((
+                [(header::SET_COOKIE, session::set_cookie_value(&token))],
+                Json(UserOut { id: u.id, email: u.email, role: u.role }),
+            ))
+        }
         _ => Err(StatusCode::UNAUTHORIZED),
     }
+}
+
+// POST /api/v1/auth/logout
+// Revokes the session if there is one, then clears the cookie. Always safe to call.
+pub async fn logout(
+    State(pool): State<PgPool>,
+    headers: HeaderMap,
+) -> Result<([(header::HeaderName, String); 1], StatusCode), StatusCode> {
+    let token = headers
+        .get(header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+        .and_then(session::token_from_cookie_header);
+
+    if let Some(token) = token {
+        sessions::revoke(&pool, &session::hash_token(token))
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    }
+    Ok((
+        [(header::SET_COOKIE, session::clear_cookie_value())],
+        StatusCode::NO_CONTENT,
+    ))
+}
+
+// GET /api/v1/auth/me
+// The extractor already rejected anyone without a valid session.
+pub async fn me(user: AuthUser) -> Json<UserOut> {
+    Json(UserOut { id: user.id, email: user.email, role: user.role })
 }

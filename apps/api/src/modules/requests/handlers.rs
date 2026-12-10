@@ -1,6 +1,6 @@
 use axum::{
     extract::{Path, State},
-    http::{HeaderMap, StatusCode},
+    http::StatusCode,
     Json,
 };
 use serde::{Deserialize, Serialize};
@@ -8,18 +8,15 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{repository, state};
+use crate::modules::auth::{extractor::AuthUser, repository as auth_repository};
 
-// DEMO ONLY. The acting role comes from the x-demo-actor header until auth (step 5A) exists.
-fn demo_actor(headers: &HeaderMap) -> Option<state::Actor> {
-    match headers.get("x-demo-actor")?.to_str().ok()? {
-        "organizer" => Some(state::Actor::Organizer),
-        "sponsor" => Some(state::Actor::Sponsor),
-        _ => None,
+// The role comes from the session in the database. Anyone else is rejected with 403.
+fn require_role(user: &AuthUser, role: &str) -> Result<(), StatusCode> {
+    if user.role == role {
+        Ok(())
+    } else {
+        Err(StatusCode::FORBIDDEN)
     }
-}
-
-fn demo_id(headers: &HeaderMap, name: &str) -> Option<Uuid> {
-    headers.get(name)?.to_str().ok()?.parse().ok()
 }
 
 #[derive(Deserialize)]
@@ -62,30 +59,34 @@ impl RequestOut {
     }
 }
 
-// POST /api/v1/requests (organizer only)
+// POST /api/v1/requests (organizers only). This is the organizer-initiated rule, enforced on the server.
 pub async fn create(
     State(pool): State<PgPool>,
-    headers: HeaderMap,
+    user: AuthUser,
     Json(body): Json<CreateRequest>,
 ) -> Result<(StatusCode, Json<RequestOut>), StatusCode> {
-    match demo_actor(&headers) {
-        Some(state::Actor::Organizer) => {}
-        Some(_) => return Err(StatusCode::FORBIDDEN),
-        None => return Err(StatusCode::UNAUTHORIZED),
-    }
-    let organizer_id = demo_id(&headers, "x-demo-organizer-id").ok_or(StatusCode::UNAUTHORIZED)?;
+    require_role(&user, "organizer")?;
 
     let len = body.message.trim().chars().count();
     if !(20..=4000).contains(&len) {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
 
+    // The recipient must be a real, active sponsor account.
+    let sponsor_ok = auth_repository::is_active_sponsor(&pool, body.sponsor_id)
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    if !sponsor_ok {
+        return Err(StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    // The organizer is always the logged-in user. The client cannot choose it.
     let row = repository::insert(
         &pool,
         body.event_id,
         body.package_id,
         body.sponsor_id,
-        organizer_id,
+        user.id,
         body.message.trim(),
     )
     .await
@@ -100,19 +101,14 @@ pub async fn create(
     Ok((StatusCode::CREATED, Json(RequestOut::plain(row))))
 }
 
-// GET /api/v1/requests/received (sponsor only). Each request includes its history.
+// GET /api/v1/requests/received (sponsors only). Each request includes its history.
 pub async fn received(
     State(pool): State<PgPool>,
-    headers: HeaderMap,
+    user: AuthUser,
 ) -> Result<Json<Vec<RequestOut>>, StatusCode> {
-    match demo_actor(&headers) {
-        Some(state::Actor::Sponsor) => {}
-        Some(_) => return Err(StatusCode::FORBIDDEN),
-        None => return Err(StatusCode::UNAUTHORIZED),
-    }
-    let sponsor_id = demo_id(&headers, "x-demo-sponsor-id").ok_or(StatusCode::UNAUTHORIZED)?;
+    require_role(&user, "sponsor")?;
 
-    let rows = repository::list_for_sponsor(&pool, sponsor_id)
+    let rows = repository::list_for_sponsor(&pool, user.id)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
@@ -143,20 +139,16 @@ pub async fn received(
     Ok(Json(out))
 }
 
+// Shared path for accept, reject and request-changes. Locks the row, checks the rule, writes history.
 async fn sponsor_action(
     pool: &PgPool,
-    headers: &HeaderMap,
+    user: &AuthUser,
     id: Uuid,
     to: state::Status,
     event: &str,
     note: Option<String>,
 ) -> Result<Json<RequestOut>, StatusCode> {
-    match demo_actor(headers) {
-        Some(state::Actor::Sponsor) => {}
-        Some(_) => return Err(StatusCode::FORBIDDEN),
-        None => return Err(StatusCode::UNAUTHORIZED),
-    }
-    let sponsor_id = demo_id(headers, "x-demo-sponsor-id").ok_or(StatusCode::UNAUTHORIZED)?;
+    require_role(user, "sponsor")?;
 
     let mut tx = pool.begin().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
@@ -165,7 +157,8 @@ async fn sponsor_action(
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .ok_or(StatusCode::NOT_FOUND)?;
 
-    if row.sponsor_id != sponsor_id {
+    // A sponsor may only act on requests addressed to them. Otherwise it does not exist for them.
+    if row.sponsor_id != user.id {
         return Err(StatusCode::NOT_FOUND);
     }
 
@@ -209,28 +202,28 @@ async fn sponsor_action(
 // POST /api/v1/requests/{id}/accept
 pub async fn accept(
     State(pool): State<PgPool>,
-    headers: HeaderMap,
+    user: AuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<Json<RequestOut>, StatusCode> {
-    sponsor_action(&pool, &headers, id, state::Status::Accepted, "accepted", None).await
+    sponsor_action(&pool, &user, id, state::Status::Accepted, "accepted", None).await
 }
 
 // POST /api/v1/requests/{id}/reject
 pub async fn reject(
     State(pool): State<PgPool>,
-    headers: HeaderMap,
+    user: AuthUser,
     Path(id): Path<Uuid>,
     Json(body): Json<ActionBody>,
 ) -> Result<Json<RequestOut>, StatusCode> {
-    sponsor_action(&pool, &headers, id, state::Status::Rejected, "rejected", body.note).await
+    sponsor_action(&pool, &user, id, state::Status::Rejected, "rejected", body.note).await
 }
 
 // POST /api/v1/requests/{id}/request-changes
 pub async fn request_changes(
     State(pool): State<PgPool>,
-    headers: HeaderMap,
+    user: AuthUser,
     Path(id): Path<Uuid>,
     Json(body): Json<ActionBody>,
 ) -> Result<Json<RequestOut>, StatusCode> {
-    sponsor_action(&pool, &headers, id, state::Status::ChangesRequested, "changes_requested", body.note).await
+    sponsor_action(&pool, &user, id, state::Status::ChangesRequested, "changes_requested", body.note).await
 }
