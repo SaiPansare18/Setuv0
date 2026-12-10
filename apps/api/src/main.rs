@@ -4,6 +4,10 @@ mod middleware;
 mod modules;
 mod routes;
 
+// Integration tests. Compiled only when running `cargo test`.
+#[cfg(test)]
+mod api_tests;
+
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
