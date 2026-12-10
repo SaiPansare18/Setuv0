@@ -1,9 +1,9 @@
-// Base URL comes from env. Demo headers identify the acting role until real sessions exist (step 5A).
+// Base URL comes from env. Demo headers identify the acting role until real sessions exist.
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 export class ApiError extends Error {
-  constructor(public status: number) {
-    super(`API error ${status}`);
+  constructor(public status: number, public detail: string) {
+    super(`API error ${status}${detail ? `: ${detail}` : ""}`);
   }
 }
 
@@ -21,6 +21,10 @@ export async function apiFetch<T>(
       ...(headers as Record<string, string> | undefined),
     },
   });
-  if (!res.ok) throw new ApiError(res.status);
+  if (!res.ok) {
+    // Keep the server's explanation so screens and logs show the real cause.
+    const detail = await res.text().catch(() => "");
+    throw new ApiError(res.status, detail.slice(0, 300));
+  }
   return (await res.json()) as T;
 }

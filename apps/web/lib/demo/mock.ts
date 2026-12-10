@@ -1,10 +1,11 @@
+import { DEMO_IDS } from "./catalogue";
 import type { Event, Package, Request, RequestStatus, Sponsor } from "./types";
 import { loadRequests, saveRequests } from "./store";
 
 // Static demo catalogue. Fictional names only.
 const events: Event[] = [
   {
-    id: "evt-1",
+    id: DEMO_IDS.eventId,
     title: "Techfest Mumbai 2027",
     category: "Technical",
     startsAt: "2027-02-18T09:00:00Z",
@@ -16,14 +17,14 @@ const events: Event[] = [
 ];
 
 const sponsors: Sponsor[] = [
-  { id: "spn-1", businessName: "Brew Lane Coffee", industry: "Food and Beverage", city: "Mumbai", verified: true },
-  { id: "spn-2", businessName: "Kodestack Labs", industry: "Technology", city: "Navi Mumbai", verified: true },
+  { id: DEMO_IDS.sponsorBrewLane, businessName: "Brew Lane Coffee", industry: "Food and Beverage", city: "Mumbai", verified: true },
+  { id: DEMO_IDS.sponsorKodestack, businessName: "Kodestack Labs", industry: "Technology", city: "Navi Mumbai", verified: true },
 ];
 
 const packages: Package[] = [
   {
-    id: "pkg-1",
-    sponsorId: "spn-1",
+    id: DEMO_IDS.packageCampusCup,
+    sponsorId: DEMO_IDS.sponsorBrewLane,
     name: "Campus Cup",
     tier: "Gold",
     minAmountPaise: 15000000,
@@ -33,8 +34,8 @@ const packages: Package[] = [
     status: "published",
   },
   {
-    id: "pkg-2",
-    sponsorId: "spn-2",
+    id: DEMO_IDS.packageBuilderTrack,
+    sponsorId: DEMO_IDS.sponsorKodestack,
     name: "Builder Track",
     tier: "Title",
     minAmountPaise: 50000000,
@@ -45,8 +46,8 @@ const packages: Package[] = [
   },
 ];
 
-const ORGANIZER_ID = "org-1";
-const SPONSOR_ID = "spn-1";
+const ORGANIZER_ID = DEMO_IDS.organizerId;
+const SPONSOR_ID = DEMO_IDS.sponsorBrewLane;
 const EXPIRY_DAYS = 14;
 
 const ALLOWED: Record<string, RequestStatus[]> = {

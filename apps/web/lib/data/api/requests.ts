@@ -2,8 +2,9 @@ import { apiFetch } from "@/lib/api/client";
 import type { Request } from "@/lib/demo/types";
 
 // Demo ids. Replaced by real session identity in step 2 (auth).
-const ORGANIZER_ID = "00000000-0000-0000-0000-000000000001";
-const SPONSOR_ID = "00000000-0000-0000-0000-000000000030";
+import { DEMO_IDS } from "@/lib/demo/catalogue";
+const ORGANIZER_ID = DEMO_IDS.organizerId;
+const SPONSOR_ID = DEMO_IDS.sponsorBrewLane;
 
 export async function createRequest(input: {
   eventId: string;

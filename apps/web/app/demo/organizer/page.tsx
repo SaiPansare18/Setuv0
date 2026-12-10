@@ -42,8 +42,8 @@ export default function OrganizerDemo() {
     try {
       const req = await createRequest({ eventId, packageId, sponsorId, message });
       setSent(req);
-    } catch {
-      setError("Check the event, package and message (20 to 4000 characters).");
+    } catch (e) {
+      setError("Could not send: " + (e instanceof Error ? e.message : "unknown error"));
     } finally {
       setSubmitting(false);
     }
