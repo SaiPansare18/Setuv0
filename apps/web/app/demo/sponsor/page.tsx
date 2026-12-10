@@ -1,14 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusTimeline } from "@/components/demo/status-timeline";
-import {
-  acceptRequest,
-  getReceivedRequests,
-  rejectRequest,
-  requestChanges,
-} from "@/lib/data";
+import { acceptRequest, getReceivedRequests, rejectRequest, requestChanges } from "@/lib/data";
 import type { Request } from "@/lib/data";
 
 // Sponsor view: incoming requests only. No create control exists on this page.
@@ -19,12 +15,10 @@ export default function SponsorDemo() {
 
   useEffect(() => {
     let active = true;
-    getReceivedRequests().then((list) => {
-      if (active) setRequests(list);
-    });
-    return () => {
-      active = false;
-    };
+    getReceivedRequests()
+      .then((list) => { if (active) setRequests(list); })
+      .catch(() => { if (active) setError("Could not load requests. Are you logged in as a sponsor?"); });
+    return () => { active = false; };
   }, []);
 
   async function act(action: () => Promise<Request>) {
@@ -41,21 +35,23 @@ export default function SponsorDemo() {
     <main className="mx-auto max-w-3xl space-y-8 px-6 py-16">
       <h1 className="text-5xl">Sponsor: incoming requests</h1>
 
-      {requests.length === 0 && (
-        <p className="text-muted-foreground">
-          No requests yet. Send one from the organizer demo first.
-        </p>
+      {requests.length === 0 && !error && (
+        <p className="text-muted-foreground">No requests yet. Send one from the organizer demo first.</p>
       )}
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error} <Link href="/login" className="underline">Log in</Link>
+        </p>
+      )}
 
       {requests.map((r) => {
         const note = notes[r.id] ?? "";
         const canRespond = r.status === "submitted" || r.status === "revised";
         return (
           <article key={r.id} className="space-y-5 rounded-lg border bg-card p-6">
-            <header className="flex items-center justify-between">
-              <h2 className="text-2xl">Request {r.id}</h2>
+            <header className="flex items-center justify-between gap-4">
+              <h2 className="text-2xl">Request {r.id.slice(0, 8)}</h2>
               <span className="font-mono text-xs uppercase">{r.status}</span>
             </header>
             <p className="text-muted-foreground">{r.message}</p>
@@ -63,32 +59,19 @@ export default function SponsorDemo() {
             {canRespond && (
               <>
                 <label className="block space-y-2">
-                  <span className="text-sm font-medium">
-                    Note (required for changes or rejection)
-                  </span>
+                  <span className="text-sm font-medium">Note (required for changes or rejection)</span>
                   <textarea
                     className="w-full rounded-md border bg-card px-3 py-2 text-sm"
                     value={note}
                     onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
                   />
                 </label>
-
                 <div className="flex flex-wrap gap-3">
-                  <Button onClick={() => act(() => acceptRequest(r.id))}>
-                    Accept
-                  </Button>
-                  <Button
-                    variant="outline"
-                    disabled={!note.trim()}
-                    onClick={() => act(() => requestChanges(r.id, note))}
-                  >
+                  <Button onClick={() => act(() => acceptRequest(r.id))}>Accept</Button>
+                  <Button variant="outline" disabled={!note.trim()} onClick={() => act(() => requestChanges(r.id, note))}>
                     Ask for changes
                   </Button>
-                  <Button
-                    variant="outline"
-                    disabled={!note.trim()}
-                    onClick={() => act(() => rejectRequest(r.id, note))}
-                  >
+                  <Button variant="outline" disabled={!note.trim()} onClick={() => act(() => rejectRequest(r.id, note))}>
                     Reject
                   </Button>
                 </div>

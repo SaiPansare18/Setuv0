@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusTimeline } from "@/components/demo/status-timeline";
@@ -24,15 +25,17 @@ export default function OrganizerDemo() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Load demo lists once. Mock calls are async so the swap to the real API is a drop-in.
+  // Load the lists once. A failure here usually means "not signed in" on the API path.
   useEffect(() => {
-    getMyEvents().then(setEvents);
-    getSponsors().then(setSponsors);
+    getMyEvents().then(setEvents).catch(() => setError("Could not load events."));
+    getSponsors()
+      .then(setSponsors)
+      .catch(() => setError("Could not load sponsors. Are you logged in as an organizer?"));
   }, []);
 
   useEffect(() => {
     if (!sponsorId) return;
-    getSponsorPackages(sponsorId).then(setPackages);
+    getSponsorPackages(sponsorId).then(setPackages).catch(() => setPackages([]));
   }, [sponsorId]);
 
   async function submit(e: React.FormEvent) {
@@ -40,16 +43,15 @@ export default function OrganizerDemo() {
     setError(null);
     setSubmitting(true);
     try {
-      const req = await createRequest({ eventId, packageId, sponsorId, message });
-      setSent(req);
-    } catch (e) {
-      setError("Could not send: " + (e instanceof Error ? e.message : "unknown error"));
+      setSent(await createRequest({ eventId, packageId, sponsorId, message }));
+    } catch (err) {
+      setError("Could not send: " + (err instanceof Error ? err.message : "unknown error"));
     } finally {
       setSubmitting(false);
     }
   }
 
-  const selectClass = "w-full rounded-md border bg-card px-3 py-2 text-sm";
+  const field = "w-full rounded-md border bg-card px-3 py-2 text-sm";
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-6 py-16">
@@ -59,12 +61,15 @@ export default function OrganizerDemo() {
         <section className="space-y-4">
           <p className="text-lg">Request sent. Status: <strong>{sent.status}</strong></p>
           <StatusTimeline history={sent.history} />
+          <Button variant="outline" onClick={() => { setSent(null); setMessage(""); }}>
+            Send another
+          </Button>
         </section>
       ) : (
         <form onSubmit={submit} className="space-y-5" aria-label="Sponsorship request">
           <label className="block space-y-2">
             <span className="text-sm font-medium">Event</span>
-            <select className={selectClass} value={eventId} onChange={(e) => setEventId(e.target.value)} required>
+            <select className={field} value={eventId} onChange={(e) => setEventId(e.target.value)} required>
               <option value="">Choose an event</option>
               {events.map((ev) => <option key={ev.id} value={ev.id}>{ev.title}</option>)}
             </select>
@@ -72,15 +77,24 @@ export default function OrganizerDemo() {
 
           <label className="block space-y-2">
             <span className="text-sm font-medium">Sponsor</span>
-            <select className={selectClass} value={sponsorId} onChange={(e) => { setSponsorId(e.target.value); setPackageId(""); }} required>
+            <select
+              className={field}
+              value={sponsorId}
+              onChange={(e) => { setSponsorId(e.target.value); setPackageId(""); }}
+              required
+            >
               <option value="">Choose a sponsor</option>
-              {sponsors.map((s) => <option key={s.id} value={s.id}>{s.businessName} ({s.industry})</option>)}
+              {sponsors.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.businessName}{s.industry ? ` (${s.industry})` : ""}
+                </option>
+              ))}
             </select>
           </label>
 
           <label className="block space-y-2">
             <span className="text-sm font-medium">Package</span>
-            <select className={selectClass} value={packageId} onChange={(e) => setPackageId(e.target.value)} required disabled={!sponsorId}>
+            <select className={field} value={packageId} onChange={(e) => setPackageId(e.target.value)} required disabled={!sponsorId}>
               <option value="">Choose a package</option>
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -93,7 +107,7 @@ export default function OrganizerDemo() {
           <label className="block space-y-2">
             <span className="text-sm font-medium">Your message</span>
             <textarea
-              className={selectClass + " min-h-32"}
+              className={field + " min-h-32"}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               minLength={20}
@@ -103,7 +117,11 @@ export default function OrganizerDemo() {
             />
           </label>
 
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error} <Link href="/login" className="underline">Log in</Link>
+            </p>
+          )}
 
           <Button type="submit" size="lg" disabled={submitting}>
             {submitting ? "Sending..." : "Send request"}
