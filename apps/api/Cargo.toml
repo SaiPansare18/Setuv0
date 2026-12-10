@@ -16,3 +16,7 @@ dotenvy = "0.15"
 thiserror = "2"
 uuid = { version = "1.29.3", features = ["serde", "v4"] }
 chrono = { version = "0.4.45", features = ["serde"] }
+argon2 = "0.5"
+
+[profile.dev.package."*"]
+opt-level = 3
