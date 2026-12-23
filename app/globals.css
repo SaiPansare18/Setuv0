@@ -12,11 +12,19 @@
 }
 
 body {
-  @apply bg-canvas text-ink font-sans antialiased;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-sans-size);
+  font-weight: var(--font-sans-weight);
+  line-height: var(--line-height-none);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 *:focus-visible {
-  @apply outline-2 focus-visibleoutline-accent outline-offset-2;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Card and button styles — hand-written since Tailwind doesn't generate these */
@@ -28,14 +36,25 @@ body {
 }
 
 .btn-primary {
-  @apply bg-accent text-on-accent font-medium px-3 py-2 rounded;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--font-sans-size);
+  font-weight: var(--font-sans-weight);
+  padding: var(--padding-px-3);
+  padding-top: calc(var(--spacing-0) + var(--padding-px-3) - var(--padding-px-0));
+  padding-right: calc(var(--spacing-0) + var(--padding-px-3) - var(--padding-px-0));
+  padding-bottom: calc(var(--spacing-0) + var(--padding-px-3) - var(--padding-px-0));
+  padding-left: calc(var(--spacing-0) + var(--padding-px-3) - var(--padding-px-0));
+  border-radius: var(--radius-rounded);
   transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
 }
 
 .btn-primary:hover {
-  @apply bg-accent-hover;
+  background-color: var(--color-accent-hover);
 }
 
 .btn-primary:focus-visible {
-  @apply outline-none box-shadow: 0 0 0 2px var(--color-accent) outline-offset: 2px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

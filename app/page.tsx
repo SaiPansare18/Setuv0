@@ -5,7 +5,7 @@ export default function Home() {
       <p className="max-w-md text-lg text-ink-muted leading-8">
         Connect college event organizers with sponsors. Build trust through verified metrics.
       </p>
-      <button className="btn-primary mt-4">Get Started</button>
+      <button className="bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-md transition-colors mt-4">Get Started</button>
     </div>
   );
 }
