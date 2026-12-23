@@ -19,18 +19,15 @@
   "license": "ISC",
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@tailwindcss/typography": "^0.5.20",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.7.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "next": "^16.5.3",
     "postcss": "^8.5.35",
     "react": "^19.3.1",
-    "react-typescript": "^1.0.0",
-    "ts-node": "^10.9.2",
+    "react-dom": "^19.3.1",
     "typescript": "^6.0.3"
   }
 }
