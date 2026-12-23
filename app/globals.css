@@ -9,28 +9,6 @@
   --color-accent: #6E1F2A;
   --color-accent-hover: #5A1822;
   --color-on-accent: #FFFFFF;
-  --color-verified: #8A6A2E;
-  --color-error: #B42318;
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-5: 20px;
-  --spacing-6: 24px;
-  --spacing-8: 32px;
-  --spacing-10: 40px;
-  --spacing-12: 48px;
-  --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 12px;
-  --border-radius-full: 9999px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --animation-duration-fast: 150ms;
-  --animation-duration-normal: 200ms;
-  --animation-duration-slow: 250ms;
-  --animation-easing-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 body {
@@ -46,66 +24,31 @@ body {
 *:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  outline-offset: 2px;
 }
 
-.transition-fast {
-  transition-duration: var(--animation-duration-fast);
-  transition-timing-function: var(--animation-easing-out);
+/* Utility classes that reference the CSS variables */
+.bg-canvas {
+  background-color: var(--color-canvas);
 }
 
-.transition-normal {
-  transition-duration: var(--animation-duration-normal);
-  transition-timing-function: var(--animation-easing-out);
+.text-ink {
+  color: var(--color-ink);
 }
 
-.transition-slow {
-  transition-duration: var(--animation-duration-slow);
-  transition-timing-function: var(--animation-easing-out);
+.text-ink-muted {
+  color: var(--color-ink-muted);
 }
 
-.transition-color-opacity {
-  transition-property: color, background-color, border-color, fill, stroke, opacity;
-  transition-duration: var(--animation-duration-normal);
-  transition-timing-function: var(--animation-easing-out);
+.bg-accent {
+  background-color: var(--color-accent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
-  .transition-color-opacity {
-    transition-property: color, background-color, border-color, fill, stroke, opacity;
-    transition-duration: var(--animation-duration-fast);
-    transition-timing-function: var(--animation-easing-out);
-  }
+.text-on-accent {
+  color: var(--color-on-accent);
 }
 
-a:focus,
-button:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.container {
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-@media (min-width: 640px) {
-  .container {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
+.bg-accent-hover:hover {
+  background-color: var(--color-accent-hover);
 }
 
 .card {
