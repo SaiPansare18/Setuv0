@@ -84,12 +84,13 @@
 * Backup restore test completed in a separate project.
 * Incident response runbook written and rehearsed once.
 
-### Known gaps before launch
+### Requirements from the start
 
-* script-src still allows 'unsafe-inline' (XSS mitigation weakened; nonce approach to be finished).
-* middleware.ts is deprecated in Next.js 16.5.3; migrate to the proxy convention before launch.
-* favicon.ico is missing; add the Setuvo mark before launch.
-* connect-src uses a Supabase wildcard; replace with the exact project URL once it exists.
+* The CSP must not allow 'unsafe-inline' in script-src (use a per-request nonce).
+* Use the current Next.js convention for request interception (proxy, not the deprecated middleware).
+* connect-src must list the exact Supabase project URL, with no wildcard.
+* The build must pass without a real .env file.
+* The type check (tsc --noEmit) must pass, not only the build.
 
 ### Incident handling
 
