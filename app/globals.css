@@ -9,6 +9,8 @@
   --color-accent: #6E1F2A;
   --color-accent-hover: #5A1822;
   --color-on-accent: #FFFFFF;
+  --color-verified: #8A6A2E;
+  --color-error: #B42318;
 }
 
 body {

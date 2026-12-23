@@ -1,7 +1,9 @@
 "use client";
 
-export interface TagProps extends React.HTMLAttributes<HTMLElement> {
-  variant?: "default" | "primary" | "secondary" | "accent" | "ghost";
+import { cn } from "../lib/utils";
+
+export interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
+  variant?: "default" | "primary" | "secondary" | "accent" | "error" | "ghost";
   size?: "sm" | "md" | "lg";
 }
 
@@ -11,50 +13,25 @@ export const Tag = ({
   ...props
 }: TagProps) => {
   const variantStyles = {
-    default: "text-ink text-sm font-medium",
-    primary: "text-white bg-accent text-xs font-medium rounded px-2 py-0.5",
-    secondary: "text-ink-bg opacity-20 bg-c text-xs font-medium rounded px-2 py-0.5",
-    accent: "text-on-accent bg-accent text-xs font-medium rounded px-2 py-0.5",
-    ghost: "text-ink text-sm hover:text-accent",
+    default: "bg-canvas text-ink border border-border",
+    primary: "bg-accent text-on-accent",
+    secondary: "bg-surface text-ink border border-border",
+    accent: "bg-accent text-on-accent",
+    error: "border border-error text-error hover:bg-error/10 hover:text-error",
+    ghost: "text-accent hover:bg-accent hover:text-on-accent",
   };
 
   const sizeStyles = {
-    sm: "text-xs py-0.5 px-1",
-    md: "text-sm py-1 px-2",
-    lg: "text-base py-1.5 px-3",
+    sm: "px-2 py-1 text-xs",
+    md: "px-3 py-1.5 text-sm",
+    lg: "px-4 py-2 text-base",
   };
 
-  let classes = "";
-
-  switch (variant) {
-    case "default":
-      classes = "inline-flex items-center rounded text-sm";
-      break;
-    case "primary":
-      classes = "inline-flex items-center rounded bg-accent text-on-accent text-xs font-medium px-2 py-0.5";
-      break;
-    case "secondary":
-      classes = "inline-flex items-center rounded bg-c text-ink text-xs font-medium px-2 py-0.5";
-      break;
-    case "accent":
-      classes = "inline-flex items-center rounded bg-accent text-on-accent text-xs font-medium px-2 py-0.5";
-      break;
-    case "ghost":
-      classes = "inline-flex items-center rounded text-sm hover:text-accent";
-      break;
-  }
-
-  switch (size) {
-    case "sm":
-      classes += " text-xs py-0.5 px-1";
-      break;
-    case "md":
-      classes += " text-sm py-1 px-2";
-      break;
-    case "lg":
-      classes += " text-base py-1.5 px-3";
-      break;
-  }
+  const classes = cn(
+    "inline-flex items-center rounded-md transition-colors",
+    variantStyles[variant],
+    sizeStyles[size],
+  );
 
   return <span className={classes} {...props} />;
 };

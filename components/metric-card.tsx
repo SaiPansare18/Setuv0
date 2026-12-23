@@ -21,15 +21,15 @@ export const MetricCard = ({
   };
 
   const statusClasses = {
-    verified: "text-[var(--color-accent)]",
-    "self-reported": "text-[var(--color-accent)]",
+    verified: "text-[var(--color-verified)]",
+    "self-reported": "border border-[var(--color-verified)] text-[var(--color-verified)]",
     hidden: "text-ink-muted",
     "not-applicable": "text-ink-muted",
   };
 
   const statusBg = {
-    verified: "bg-[var(--color-accent)-100]",
-    "self-reported": "bg-[var(--color-accent)-100]",
+    verified: "bg-[var(--color-verified)-100]",
+    "self-reported": "bg-[var(--color-ink-muted)-100]",
     hidden: "bg-ink-muted",
     "not-applicable": "bg-ink-muted",
   };
