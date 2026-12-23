@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  --color-canvas: #F7F4EF;
+  --color-surface: #FFFFFF;
+  --color-border: #E4DED5;
+  --color-ink: #1E1D1B;
+  --color-ink-muted: #6B6660;
+  --color-accent: #6E1F2A;
+  --color-accent-hover: #5A1822;
+  --color-on-accent: #FFFFFF;
+  --color-verified: #8A6A2E;
+  --color-error: #B42318;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --animation-duration-fast: 150ms;
+  --animation-duration-normal: 200ms;
+  --animation-duration-slow: 250ms;
+  --animation-easing-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans, system-ui, sans-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  outline-offset: 2px;
+}
+
+.transition-fast {
+  transition-duration: var(--animation-duration-fast);
+  transition-timing-function: var(--animation-easing-out);
+}
+
+.transition-normal {
+  transition-duration: var(--animation-duration-normal);
+  transition-timing-function: var(--animation-easing-out);
+}
+
+.transition-slow {
+  transition-duration: var(--animation-duration-slow);
+  transition-timing-function: var(--animation-easing-out);
+}
+
+.transition-color-opacity {
+  transition-property: color, background-color, border-color, fill, stroke, opacity;
+  transition-duration: var(--animation-duration-normal);
+  transition-timing-function: var(--animation-easing-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  .transition-color-opacity {
+    transition-property: color, background-color, border-color, fill, stroke, opacity;
+    transition-duration: var(--animation-duration-fast);
+    transition-timing-function: var(--animation-easing-out);
+  }
+}
+
+a:focus,
+button:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.container {
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-radius: 8px;
+  transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-accent);
+  outline-offset: 2px;
+}
