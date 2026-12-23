@@ -4,7 +4,7 @@ Work one iteration at a time. Each iteration ends with the report format from `d
 
 ## Nine-iteration plan structure
 
-This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 have been started; Iterations 3–8 are pending. The plan is documented in `setuvo-claude-code-prompts.md` and this file tracks progress against it.
+This project follows a nine-iteration plan (Iterations 0–8). All iterations are pending. The plan is documented in this file and progress is tracked against it.
 
 ---
 
@@ -18,7 +18,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Supabase schema with row-level security, default deny.
 - `.env.example` with server-only and client (public) keys marked.
 
-**Status:** ✅ Complete for code. Known gaps from `security.md` remain (deletion job, logging helper, security headers not yet implemented).
+**Status:** Not started.
 
 ---
 
@@ -31,7 +31,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Organiser approval of registrations; passes and QR codes for approved registrations.
 - Retention clock starts at completion (45 days).
 
-**Status:** ✅ Complete but unverified. Migrations and RLS policies have not been run against a real Supabase database.
+**Status:** Not started.
 
 ---
 
@@ -43,7 +43,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Food servings, per-person limits, inventory units.
 - Staff assignment per event; staff sessions end when the scanner closes.
 
-**Status:** ✅ Implementation done but uncommitted and out of sequence. Staff and scanner code belongs to Iteration 5 in the nine-iteration plan; this work should be moved or noted as superseded.
+**Status:** Not started.
 
 ---
 
@@ -56,7 +56,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Sponsor transparency view: aggregates only.
 - Metrics: Registered, Attended, Food received, plus optional Submissions and Winners.
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
@@ -69,7 +69,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Logged lookups that require a reason and record who viewed what.
 - Two-person approval for sensitive super admin actions (design first).
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
@@ -82,7 +82,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Security headers, rate limits, input validation.
 - Penetration test and OWASP Top 10 review before first college goes live.
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
@@ -95,7 +95,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - No participant names or emails reach sponsor view.
 - Real-time updates where possible.
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
@@ -108,7 +108,7 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - Winner selection and announcement.
 - Judges' view and conflict-of-interest controls.
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
@@ -121,10 +121,10 @@ This project follows a nine-iteration plan (Iterations 0–8). Iterations 0–2 
 - User acceptance testing with pilot college.
 - Monitoring and alerting setup for production.
 
-**Status:** ⏳ Not started.
+**Status:** Not started.
 
 ---
 
-## Superseded plan note
+## Summary
 
-The original five-iteration plan (Iterations 0–4, with Hardening as Iteration 5) has been superseded by the nine-iteration plan. Work completed under the old plan remains valid, but Iteration 2's scanner/staff implementation is acknowledged to belong to Iteration 5's scope. Progress markers from the previous plan are preserved above.
+All nine iterations (0–8) are currently Not started. Work one iteration at a time, completing each before moving to the next. Each iteration ends with a report in the format from `docs/skills.md`.
